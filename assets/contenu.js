@@ -159,6 +159,11 @@ const CLIENTS = {
    La section s'affiche sur la page Univers dès qu'il y a au moins un avis. */
 /* Avis recopiés mot pour mot depuis sa fiche Google « Maëlys.Lainé Photo » le 1er décembre 2026 (5 des 9 avis, les 4 autres
    ne sont visibles qu'en étant connecté). Note affichée sur la fiche à cette date : 5,0. accueil:true = repris aussi sur l'accueil. */
+/* Bloc Instagram : 6 photos du site qui mènent vers le compte */
+const INSTA={
+  pseudo:"@maelyslaine.photo",
+  photos:["couple-mer","famille-jeu","coulisses-vignes","mariage-baiser-invites","naissance-bras","noel-lumieres"].map(n=>({src:"img/photos/"+n+".jpg",alt:""}))
+};
 const AVIS_GOOGLE = { note:"5,0", nombre:9, maj:"décembre 2026", lien:"https://maps.google.com/?cid=17553688643081737839" };
 const AVIS = [
   {texte:"Une superbe séance photo de couple au coucher du soleil ! Maelys est adorable, elle a su nous mettre à l’aise et nous guider pour un rendu naturel et complice ! Nous avons passé un bon moment et surtout nous adorons le résultat, de beaux souvenirs immortalisés ! Merci !", auteur:"Noémie", seance:"Couple", source:"Avis Google", accueil:true},
@@ -213,7 +218,7 @@ const PAGES = {
       {t:"duo", imgs:[ph("famille-jeu","Une mère montre quelque chose au loin à son fils, en forêt","Regarde"),ph("famille-mouvement","Deux enfants portés à bout de bras, le décor file autour d'eux","Le mouvement")]},
       {t:"offset", img:ph("famille-rire","Un père rit avec son bébé dans les bras, au milieu de la verdure","Un rire")},
       {t:"offset", left:true, img:{...P.ouvertureMobile, cap:"Tous ensemble"}},
-      {t:"duo", imgs:[ph("famille-trois","Deux femmes sourient à un nourrisson tenu dans les bras","À trois"),ph("famille-bras","Une mère porte son bébé sur l'épaule, de dos, dans la lumière du soir","Contre l'épaule")]},
+      {t:"wide", img:{...P.noel, cap:"Toute la famille, même le chien"}},
       {t:"small", text:"Images issues de plusieurs séances famille."}
     ],
     steps:[

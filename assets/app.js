@@ -34,6 +34,22 @@ const num=u=>u.secondary?"":["I","II","III","IV","V","VI"].at(MAIN.indexOf(u));
 /* Navigation : Univers · Journal · À propos · Contact */
 function navLinks(){return [["univers","Univers"],...(SHOW_JOURNAL?[["journal","Journal"]]:[]),["a-propos","À propos"],["vos-photos","Vos photos"],["contact","Contact"]]}
 /* Avis clients (Google) : bloc commun à la page Univers et à l'accueil */
+function instaBlock(){
+  if(typeof INSTA!=="object"||!IG) return "";
+  return `<section class="insta" aria-labelledby="insta-t">
+  <div class="wrap insta-in">
+    <div class="insta-txt">
+      <p class="eyebrow">Instagram</p>
+      <h2 id="insta-t">Venez voir <em>les coulisses</em></h2>
+      <p>Les dernières séances, les lieux que j'aime et un peu de ce qui se passe derrière l'appareil. C'est aussi un bon endroit pour m'écrire.</p>
+      <a class="insta-btn" href="${IG}" target="_blank" rel="noopener"><span class="insta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>Suivre ${INSTA.pseudo}<span class="insta-arr" aria-hidden="true">→</span></a>
+    </div>
+    <a class="insta-grid" href="${IG}" target="_blank" rel="noopener" aria-label="Voir les photos sur Instagram (nouvel onglet)">
+      ${INSTA.photos.map((p,i)=>`<span class="ig${i}"><img src="${p.src}" alt="" loading="lazy" decoding="async"></span>`).join("")}
+    </a>
+  </div>
+</section>`;
+}
 function avisBlock(list){
   if(!list.length) return WORKING?`<div class="wrap avis">${slot("Avis clients Google : les recopier mot pour mot dans AVIS (contenu.js).","r-note")}</div>`:"";
   const g=typeof AVIS_GOOGLE==="object"?AVIS_GOOGLE:null;
@@ -249,6 +265,8 @@ ${breath(HOME.breaths[1])}
 
 ${avisBlock(AVIS.filter(x=>x.accueil))}
 
+${instaBlock()}
+
 <section class="h-contact" aria-labelledby="h-contact-t">
   <div class="wrap">
     <h2 id="h-contact-t">${HOME.contact}</h2>
@@ -417,7 +435,8 @@ contact(){
     <h2 id="c-strip-t">Envie d'images <em>avant de m'écrire ?</em></h2>
     <ul>${CONTACT_PHOTOS.strip.map(p=>`<li><a href="${p.href}"><img src="${p.src}" alt="${p.alt}" loading="lazy" decoding="async"><span>${p.label} →</span></a></li>`).join("")}</ul>
   </section>
-</div>`;},
+</div>
+${instaBlock()}`;},
 
 mentions(){
   const em=CONTACT.email,L=LEGAL;

@@ -14,7 +14,8 @@
 const SITE = {
   mode: "travail",            // "travail" : bandeaux, repères « à confirmer » et listes de validation visibles
                               // "public"  : version à mettre en ligne (le script de construction le règle tout seul)
-  domain: "https://maelys-photographie.github.io/site",   // adresse GitHub Pages (pas de nom de domaine pour l'instant)
+  domain: "https://maelys-photographie.github.io/site",
+  goatcounter: "maelyslainephoto",   // statistiques de visites sans cookies (goatcounter.com), version publique seulement   // adresse GitHub Pages (pas de nom de domaine pour l'instant)
   name: "Maëlys Lainé",
   brand: "maelyslaine.photo",
   instagram: "https://www.instagram.com/maelyslaine.photo/",

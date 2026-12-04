@@ -30,9 +30,9 @@ const SITE = {
    verified : passer à true seulement après un envoi de test réellement reçu dans la boîte de Maëlys */
 const CONTACT = {
   email: "maelyslaine.photo@gmail.com",                  // adresse de réception, affichée sur la page Contact et dans les mentions : À FOURNIR
-  provider: "none",
-  formspreeId: "",
-  verified: false,
+  provider: "formspree",
+  formspreeId: "xgaywqrg",
+  verified: true,
   responseDelay: ""           // délai de réponse, seulement s'il est confirmé (ex. "sous 48 heures")
 };
 

@@ -33,6 +33,9 @@ const CONTACT = {
   provider: "formspree",
   formspreeId: "xgaywqrg",
   verified: true,
+  // Chaque demande est aussi déposée dans le CRM Atelier (section « Leads »).
+  // Clé publique (publishable) : elle ne permet que d'AJOUTER une demande, jamais de lire les données.
+  crm: { url: "https://zboxqfajlyqvxozrayab.supabase.co", cle: "sb_publishable_cYrAhFjwXJhPk1Zfn7sYmQ_UXHchKyT" },
   responseDelay: ""           // délai de réponse, seulement s'il est confirmé (ex. "sous 48 heures")
 };
 

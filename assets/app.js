@@ -452,7 +452,7 @@ mentions(){
   <h2>Photographies</h2><p>Toutes les photographies du site sont de Maëlys Lainé. Elles ne peuvent pas être réutilisées sans autorisation.</p>
   <h2 id="confidentialite">Confidentialité</h2>
   <p>Les informations envoyées avec le formulaire de contact (nom, e-mail, et si vous les indiquez : téléphone, période, lieu, message) servent uniquement à répondre à votre demande et à préparer une éventuelle séance. Elles ne sont ni vendues, ni utilisées pour de la prospection.</p>
-  <p>${tool?`Le formulaire est transmis par ${tool}.`:""} Le lien vers Instagram mène à un service externe.</p>
+  <p>${tool?`Le formulaire est transmis par ${tool}.`:""}${CONTACT.crm&&CONTACT.crm.url?" Votre demande est aussi enregistrée dans mon outil de suivi des demandes, hébergé par Supabase sur des serveurs situés en France (région Paris).":""} Le lien vers Instagram mène à un service externe.</p>
   <p>Ce site n'utilise ni cookie de mesure d'audience, ni outil publicitaire. Pendant votre visite, le texte que vous saisissez dans le formulaire est gardé dans votre navigateur (stockage de session) pour ne pas le perdre si vous changez de page ; il s'efface à la fermeture de l'onglet. Les polices de caractères sont chargées depuis Google Fonts.</p>
   <p>${L.retention?`Les demandes sont conservées ${L.retention}.`:miss("durée de conservation des demandes")} ${em?`Vous pouvez demander l'accès, la correction ou la suppression de vos informations en écrivant à <a href="mailto:${em}">${em}</a>.`:miss("e-mail pour exercer vos droits")}</p>
 </div>`;},
@@ -608,7 +608,7 @@ function wireForm(){
     if($('#f-website').value){return}   // champ piège rempli : envoi ignoré (robot)
     const v=id=>$('#'+id).value.trim(),type=v("f-type"),name=v("f-name");
     const subject=type.startsWith("Autre")?`Demande de conseil — ${name}`:(type==="Mariage"||type==="Baptême"?`Demande ${type} — ${name}`:`Demande séance ${type} — ${name}`);
-    const data={"_subject":subject,"Nom":name,"email":v("f-mail"),"Téléphone":v("f-tel")||"—","Prestation":type,"Date ou période":v("f-when")||"—","Lieu":v("f-place")||"—","Message":v("f-msg"),"Questionnaire":ctx.quiz||"—","Page d'origine":ctx.origin||"Contact","_gotcha":""};
+    const data={"_subject":subject,"Nom":name,"email":v("f-mail"),"Téléphone":v("f-tel")||"—","Prestation":type,"Date ou période":v("f-when")||"—","Lieu":v("f-place")||"—","Message":v("f-msg"),"Questionnaire":ctx.quiz||"—","Page d'origine":ctx.origin||"Contact","_gotcha":(($('#f-website')||{}).value||"")};
     const btn=$('#f-send');sending=true;btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent="Envoi en cours…";
     let ok=false,notConfigured=false;
     try{ok=await sendRequest(data)}catch(err){notConfigured=err&&err.notConfigured}
@@ -626,7 +626,26 @@ function wireForm(){
     out.focus();
   });
 }
+/* Dépôt de la demande dans le CRM (table atelier_leads, ajout seulement) */
+async function sendCrm(data){
+  const c=CONTACT.crm; if(!c||!c.url||!c.cle) return false;
+  if(data._gotcha) return true;  // champ piège rempli : robot, rien n'est déposé dans le CRM
+  const opt=v=>v&&v!=="—"?v:null;
+  const r=await fetch(c.url+"/rest/v1/atelier_leads",{method:"POST",headers:{"apikey":c.cle,"Content-Type":"application/json","Prefer":"return=minimal"},
+    body:JSON.stringify({nom:data["Nom"],email:data.email,telephone:opt(data["Téléphone"]),prestation:opt(data["Prestation"]),periode:opt(data["Date ou période"]),lieu:opt(data["Lieu"]),message:data["Message"],questionnaire:opt(data["Questionnaire"]),page_origine:opt(data["Page d'origine"])})});
+  return r.ok;
+}
 async function sendRequest(data){
+  if(CONTACT.crm&&CONTACT.crm.url){
+    /* Les deux envois partent ensemble : e-mail (Formspree) et CRM. La demande est réussie si l'un des deux aboutit. */
+    const envois=[sendCrm(data)];
+    if(CONTACT.provider==="formspree"&&CONTACT.formspreeId) envois.push(sendMail(data));
+    const res=await Promise.allSettled(envois);
+    return res.some(x=>x.status==="fulfilled"&&x.value===true);
+  }
+  return sendMail(data);
+}
+async function sendMail(data){
   if(CONTACT.provider==="formspree"&&CONTACT.formspreeId){
     const r=await fetch(`https://formspree.io/f/${encodeURIComponent(CONTACT.formspreeId)}`,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(data)});
     return r.ok;
